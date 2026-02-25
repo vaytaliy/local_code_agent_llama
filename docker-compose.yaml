@@ -1,0 +1,31 @@
+services:
+  llama-custom:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - USE_CUDA=OFF
+    container_name: llama_server
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./llama_models:/models_cache
+    environment:
+      - LLAMA_CACHE=/models_cache
+      - LC_ALL=C.utf8
+    command: >
+      -hf unsloth/Qwen3.5-27B-GGUF:UD-Q4_K_XL
+      -c 16384
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.00
+      --host 0.0.0.0
+      --port 8080
